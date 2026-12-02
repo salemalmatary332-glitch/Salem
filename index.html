@@ -1,225 +1,698 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>تطبيق الأذكار</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#121212">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>الأذكار والصلاة</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2d5a1e" />
   <style>
     :root {
-      --bg-color: #121212;
-      --card-morning: #1d4ed8;
-      --card-evening: #581c87;
-      --card-sleep: #701a75;
-      --card-prayer: #15803d;
-      --text-color: #ffffff;
+      --bg: #f3f5f2;
+      --surface: #ffffff;
+      --primary: #2f5d1f;
+      --primary-dark: #214315;
+      --text: #1b2219;
+      --muted: #5d6859;
+      --border: #dfe5dc;
+      --radius: 16px;
+      --nav-h: 68px;
     }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      margin: 0;
-      padding: 16px;
-      direction: rtl;
-    }
-    h1 {
-      text-align: center;
-      font-size: 24px;
-      margin-bottom: 20px;
-    }
-    /* شبكة الكروت الرئيسية */
-    .grid-container {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .card {
-      border-radius: 16px;
-      padding: 20px 16px;
-      color: white;
-      font-size: 18px;
-      font-weight: bold;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 90px;
-      cursor: pointer;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
-    .full-width {
-      grid-column: span 2;
-    }
-    .morning { background-color: var(--card-morning); }
-    .evening { background-color: var(--card-evening); }
-    .sleep { background-color: var(--card-sleep); }
-    .prayer { background-color: var(--card-prayer); }
 
-    .card-icon {
-      font-size: 28px;
-      margin-bottom: 8px;
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(var(--nav-h) + 20px);
+      overflow-x: hidden;
     }
 
-    /* صفحة عرض الأذكار والعداد */
-    .azkar-view {
-      display: none;
-    }
-    .header {
+    /* الشريط العلوي */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 20px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
     }
-    .back-btn {
-      background: #333;
-      color: white;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-    .zkr-box {
-      background: #1e1e1e;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-      border: 1px solid #333;
-    }
-    .zkr-text {
+
+    .topbar-title {
       font-size: 18px;
-      line-height: 1.6;
-      margin-bottom: 12px;
+      font-weight: 700;
+      margin: 0;
     }
-    .counter-btn {
-      background: #2563eb;
-      color: white;
-      border: none;
-      width: 100%;
-      padding: 12px;
-      border-radius: 8px;
+
+    .topbar-sub {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    /* الحاويات والتبويبات */
+    .container {
+      padding: 14px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .view {
+      display: none;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* شبكة كروت الأذكار الملونة */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .zekr-card {
+      position: relative;
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      min-height: 122px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .zekr-card.wide {
+      grid-column: span 2;
+      min-height: 112px;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .zekr-card:active {
+      transform: scale(0.965);
+    }
+
+    .zekr-card svg {
+      width: 48px;
+      height: 48px;
+      opacity: 0.92;
+      flex-shrink: 0;
+    }
+
+    .zekr-card.wide svg {
+      width: 58px;
+      height: 58px;
+    }
+
+    .zekr-card-title {
       font-size: 16px;
-      font-weight: bold;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .zekr-card-count {
+      font-size: 12px;
+      opacity: 0.92;
+      margin-top: 4px;
+    }
+
+    .c-morning { background: linear-gradient(135deg, #1d5fa7, #2b86c5); }
+    .c-evening { background: linear-gradient(135deg, #4b247a, #76389a); }
+    .c-sleep   { background: linear-gradient(135deg, #6b1d66, #9c2b7a); }
+    .c-prayer  { background: linear-gradient(135deg, #1e7a3b, #36a455); }
+    .c-wakeup  { background: linear-gradient(135deg, #166f86, #259bb8); }
+    .c-mosque  { background: linear-gradient(135deg, #b85814, #de7a24); }
+    .c-dua     { background: linear-gradient(135deg, #677e17, #8ea824); }
+
+    /* صفحة قراءة الأذكار والعدّاد */
+    .zekr-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .zekr-text {
+      font-size: 19px;
+      line-height: 1.9;
+      margin: 0 0 10px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .zekr-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .counter-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--primary), #3d7828);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .counter-btn:active {
+      transform: scale(0.97);
+    }
+
+    .counter-btn.done {
+      background: #6c7c66;
+    }
+
+    /* قسم الصلاة والعدّاد التنازلي */
+    .prayer-hero {
+      background: linear-gradient(145deg, #2b591b, #447d2d);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(33, 67, 21, 0.22);
+    }
+
+    .prayer-hero-label {
+      font-size: 15px;
+      opacity: 0.95;
+      margin-bottom: 8px;
+    }
+
+    .countdown-box {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      direction: ltr;
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.18);
+      padding: 8px 18px;
+      border-radius: 14px;
+    }
+
+    .date-strip {
+      background: #234916;
+      color: #eef6eb;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      text-align: center;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .prayer-list {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .prayer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+    }
+
+    .prayer-row:last-child {
+      border-bottom: none;
+    }
+
+    .prayer-name {
+      font-weight: 700;
+    }
+
+    .prayer-time {
+      font-weight: 700;
+      color: var(--primary);
+      direction: ltr;
+    }
+
+    .edit-times-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .times-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 10px 0 12px;
+    }
+
+    .time-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .time-field input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .save-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 11px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
     }
-    .counter-btn.done {
-      background: #16a34a;
+
+    /* قوائم السنن والمزيد */
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 14px 4px 8px;
+    }
+
+    .list-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .list-item {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .list-title {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .list-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.45;
+    }
+
+    .pill-btn {
+      border: none;
+      background: #e8f1e4;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* شريط التنقل السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      background: #171a16;
+      color: #aeb7ab;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.18s ease, transform 0.12s ease;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .nav-btn.active {
+      color: #8ce06d;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.94);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-h) + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(23, 26, 22, 0.94);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 50;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
     }
   </style>
 </head>
 <body>
 
-  <!-- الشاشة الرئيسية (الكروت الملونة) -->
-  <div id="home-view">
-    <h1>الأذكار</h1>
-    <div class="grid-container">
-      <div class="card morning full-width" onclick="openAzkar('أذكار الصباح')">
-        <div class="card-icon">☀️</div>
-        <div>أذكار الصباح</div>
-      </div>
-      <div class="card evening full-width" onclick="openAzkar('أذكار المساء')">
-        <div class="card-icon">🌙</div>
-        <div>أذكار المساء</div>
-      </div>
-      <div class="card sleep" onclick="openAzkar('أذكار النوم')">
-        <div class="card-icon">🌌</div>
-        <div>أذكار النوم</div>
-      </div>
-      <div class="card prayer" onclick="openAzkar('بعد الصلاة')">
-        <div class="card-icon">🕌</div>
-        <div>بعد الصلاة</div>
-      </div>
+  <header class="topbar">
+    <div>
+      <h1 class="topbar-title" id="headerTitle">الأذكار</h1>
+      <div class="topbar-sub" id="headerSub">حصن المسلم اليومي</div>
     </div>
-  </div>
+    <button class="icon-btn" id="backBtn" style="display:none;" onclick="closeCategory()">رجوع</button>
+  </header>
 
-  <!-- شاشة الأذكار التفصيلية -->
-  <div id="azkar-view" class="azkar-view">
-    <div class="header">
-      <h2 id="category-title">اسم القسم</h2>
-      <button class="back-btn" onclick="showHome()">رجوع ↩️</button>
-    </div>
-    <div id="azkar-list"></div>
-  </div>
+  <!-- تبويب الأذكار -->
+  <main class="container">
+    <section id="view-azkar" class="view active">
+      <div class="cards-grid" id="cardsGrid"></div>
+      <div id="azkarReader" style="display:none;"></div>
+    </section>
+
+    <!-- تبويب الصلاة -->
+    <section id="view-prayer" class="view">
+      <div class="prayer-hero">
+        <div class="prayer-hero-label" id="nextPrayerLabel">العدّاد للصلاة القادمة</div>
+        <div class="countdown-box" id="countdownClock">00:00:00</div>
+      </div>
+
+      <div class="date-strip" id="todayDateText"></div>
+
+      <div class="prayer-list" id="prayerRows"></div>
+
+      <div class="edit-times-box">
+        <div class="list-title">تعديل مواقيت الصلاة حسب مدينتك</div>
+        <div class="list-desc">عدّل الأوقات يدوياً واحفظها ليتم حساب العدّاد التنازلي بناءً عليها.</div>
+        <div class="times-grid" id="timesInputs"></div>
+        <button class="save-btn" onclick="savePrayerTimes()">حفظ المواقيت</button>
+      </div>
+    </section>
+
+    <!-- تبويب السنن -->
+    <section id="view-sunnah" class="view">
+      <div class="section-label">سنن وأوراد يومية وأسبوعية</div>
+      <div class="list-card" id="sunnahList"></div>
+    </section>
+
+    <!-- تبويب المزيد -->
+    <section id="view-more" class="view">
+      <div class="section-label">التنبيهات والمعلومات</div>
+      <div class="list-card">
+        <div class="list-item">
+          <div>
+            <div class="list-title">إشعارات المتصفح للأذكار والصلاة</div>
+            <div class="list-desc">تعمل عند سماحك بالإشعارات أثناء فتح التطبيق/المتصفح (قيود المتصفح تمنع الرنين التلقائي الطويل في الخلفية والهاتف مقفل).</div>
+          </div>
+          <button class="pill-btn" onclick="requestNotifPermission()">تفعيل</button>
+        </div>
+        <div class="list-item">
+          <div>
+            <div class="list-title">تجربة تنبيه فوري</div>
+            <div class="list-desc">اختبر ظهور تنبيه داخل التطبيق أو إشعار متصفح سريع.</div>
+          </div>
+          <button class="pill-btn" onclick="testAlert()">تجربة</button>
+        </div>
+        <div class="list-item">
+          <div>
+            <div class="list-title">تصفير عدّادات اليوم</div>
+            <div class="list-desc">إعادة جميع أرقام التكرار المحفوظة إلى بدايتها.</div>
+          </div>
+          <button class="pill-btn" onclick="resetCounters()">تصفير</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- الشريط السفلي -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="azkar" onclick="switchTab('azkar', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+      </svg>
+      <span>الأذكار</span>
+    </button>
+
+    <button class="nav-btn" data-tab="prayer" onclick="switchTab('prayer', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 3l6 6v11H6V9l6-6z" />
+        <path d="M10 20v-6h4v6" />
+      </svg>
+      <span>الصلاة</span>
+    </button>
+
+    <button class="nav-btn" data-tab="sunnah" onclick="switchTab('sunnah', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+      </svg>
+      <span>السنن</span>
+    </button>
+
+    <button class="nav-btn" data-tab="more" onclick="switchTab('more', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="8" r="3" />
+        <path d="M6 20c0-3.3 2.7-5 6-5s6 1.7 6 5" />
+      </svg>
+      <span>المزيد</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toastBox"></div>
 
   <script>
-    // بيانات الأذكار
-    const azkarData = {
-      "أذكار الصباح": [
-        { text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ.", count: 1 },
-        { text: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.", count: 1 }
-      ],
-      "أذكار المساء": [
-        { text: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ.", count: 1 }
-      ],
-      "أذكار النوم": [
-        { text: "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ.", count: 1 }
-      ],
-      "بعد الصلاة": [
-        { text: "أَسْتَغْفِرُ اللَّهَ (ثَلاَثاً)، اللَّهُمَّ أَنْتَ السَّلاَمُ وَمِنْكَ السَّلاَمُ تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالإِكْرَامِ.", count: 1 },
-        { text: "سُبْحَانَ اللَّهِ", count: 33 }
-      ]
+    const categories = [
+      {
+        id: "morning",
+        title: "أذكار الصباح",
+        cls: "c-morning",
+        wide: true,
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5">
+          <circle cx="32" cy="34" r="11"/>
+          <path d="M32 10v8M12 34h8M44 34h8M17.5 19.5l5.5 5.5M46.5 19.5L41 25M8 46h48"/>
+        </svg>`,
+        items: [
+          { text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, note: "مرة واحدة في الصباح" },
+          { text: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.", count: 1, note: "مرة واحدة" },
+          { text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", count: 100, note: "مائة مرة" }
+        ]
+      },
+      {
+        id: "evening",
+        title: "أذكار المساء",
+        cls: "c-evening",
+        wide: true,
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5">
+          <path d="M42 18a14 14 0 1 0 10 24A12 12 0 0 1 42 18z"/>
+          <path d="M10 46h44M16 52h32"/>
+        </svg>`,
+        items: [
+          { text: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, note: "مرة واحدة في المساء" },
+          { text: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.", count: 1, note: "مرة واحدة" },
+          { text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", count: 3, note: "ثلاث مرات" }
+        ]
+      },
+      {
+        id: "sleep",
+        title: "أذكار النوم",
+        cls: "c-sleep",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5">
+          <path d="M38 14a16 16 0 1 0 12 26A14 14 0 0 1 38 14z"/>
+          <path d="M46 12v6M43 15h6"/>
+        </svg>`,
+        items: [
+          { text: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.", count: 1, note: "عند النوم" },
+          { text: "سُبْحَانَ اللَّهِ.", count: 33, note: "ثلاث وثلاثون مرة" },
+          { text: "الْحَمْدُ لِلَّهِ.", count: 33, note: "ثلاث وثلاثون مرة" },
+          { text: "اللَّهُ أَكْبَرُ.", count: 34, note: "أربع وثلاثون مرة" }
+        ]
+      },
+      {
+        id: "prayer",
+        title: "بعد الصلاة",
+        cls: "c-prayer",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5">
+          <circle cx="34" cy="15" r="5"/>
+          <path d="M34 22l-7 11 9 7-3 14M34 22l9 8-6 7"/>
+        </svg>`,
+        items: [
+          { text: "أَسْتَغْفِرُ اللَّهَ.", count: 3, note: "ثلاث مرات عقب السلام" },
+          { text: "اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ.", count: 1, note: "مرة واحدة" },
+          { text: "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, note: "مرة واحدة" }
+        ]
+      },
+      {
+        id: "wakeup",
+        title: "الاستيقاظ",
+        cls: "c-wakeup",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5">
+          <path d="M12 44h40M20 44a12 12 0 0 1 24 0"/>
+          <path d="M32 14v8M16 24l5 5M48 24l-5 5"/>
+        </svg>`,
+        items: [
+          { text: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ.", count: 1, note: "عند الاستيقاظ" }
+        ]
+      },
+      {
+        id: "mosque",
+        title: "أذكار المسجد",
+        cls: "c-mosque",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5">
+          <path d="M16 52V28l16-12 16 12v24H16z"/>
+          <path d="M28 52V38h8v14M10 52V24M54 52V24"/>
+        </svg>`,
+        items: [
+          { text: "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ.", count: 1, note: "عند دخول المسجد" },
+          { text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ.", count: 1, note: "عند الخروج من المسجد" }
+        ]
+      },
+      {
+        id: "dua",
+        title: "أدعية مأثورة",
+        cls: "c-dua",
+        wide: true,
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.5">
+          <path d="M22 46c-4-7-4-16 2-24l6 6M42 46c4-7 4-16-2-24l-6 6"/>
+          <path d="M24 46h16"/>
+        </svg>`,
+        items: [
+          { text: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ.", count: 3, note: "دعاء جامع" },
+          { text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى.", count: 1, note: "دعاء مأثور" }
+        ]
+      }
+    ];
+
+    const sunnahItems = [
+      { title: "سورة الكهف يوم الجمعة", desc: "قراءتها في يوم الجمعة نور ما بين الجمعتين." },
+      { title: "سورة الملك قبل النوم", desc: "المحافظة على قراءتها كل ليلة." },
+      { title: "السنن الرواتب", desc: "ركعتان قبل الفجر، وأربع قبل الظهر وركعتان بعدها، وركعتان بعد المغرب، وركعتان بعد العشاء." },
+      { title: "صلاة الضحى وقيام الليل", desc: "ركعات خفيفة تزيد القرب والخشوع في اليوم." }
+    ];
+
+    const defaultTimes = {
+      Fajr: "04:50",
+      Sunrise: "06:08",
+      Dhuhr: "11:50",
+      Asr: "15:06",
+      Maghrib: "17:32",
+      Isha: "19:02"
     };
 
-    function openAzkar(category) {
-      const homeView = document.getElementById('home-view');
-      const azkarView = document.getElementById('azkar-view');
-      const categoryTitle = document.getElementById('category-title');
-      const listDiv = document.getElementById('azkar-list');
+    const prayerLabels = {
+      Fajr: "الفجر",
+      Sunrise: "الشروق",
+      Dhuhr: "الظهر",
+      Asr: "العصر",
+      Maghrib: "المغرب",
+      Isha: "العشاء"
+    };
 
-      if (!homeView || !azkarView || !categoryTitle || !listDiv) return;
+    let prayerTimes = JSON.parse(localStorage.getItem("custom_prayer_times") || "null") || { ...defaultTimes };
+    let progressMap = JSON.parse(localStorage.getItem("azkar_progress") || "{}");
 
-      homeView.style.display = 'none';
-      azkarView.style.display = 'block';
-      categoryTitle.innerText = category;
-      listDiv.innerHTML = '';
-
-      const items = azkarData[category] || [];
-      items.forEach((item, index) => {
-        const itemBox = document.createElement('div');
-        itemBox.className = 'zkr-box';
-        itemBox.innerHTML = `
-          <div class="zkr-text">${item.text}</div>
-          <button class="counter-btn" id="btn-${index}" onclick="decreaseCount(${index}, ${item.count})">
-            التكرار: <span id="count-${index}">${item.count}</span>
-          </button>
-        `;
-        listDiv.appendChild(itemBox);
-      });
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.style.display = "block";
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        box.style.display = "none";
+      }, 2600);
     }
 
-    function decreaseCount(index, initialCount) {
-      const countSpan = document.getElementById(`count-${index}`);
-      const btn = document.getElementById(`btn-${index}`);
-      if (!countSpan || !btn) return;
-
-      let current = parseInt(countSpan.innerText, 10);
-      if (isNaN(current)) current = initialCount;
-
-      if (current > 1) {
-        current--;
-        countSpan.innerText = current;
-      } else if (current === 1) {
-        countSpan.innerText = 0;
-        btn.innerText = "تم ✔️";
-        btn.classList.add('done');
-      }
-    }
-
-    function showHome() {
-      const homeView = document.getElementById('home-view');
-      const azkarView = document.getElementById('azkar-view');
-      if (homeView) homeView.style.display = 'block';
-      if (azkarView) azkarView.style.display = 'none';
-    }
-  </script>
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
-</body>
-</html>
+    
