@@ -46,6 +46,7 @@
       min-height: 90px;
       cursor: pointer;
       box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+      user-select: none;
     }
     .full-width {
       grid-column: span 2;
@@ -152,4 +153,73 @@
         { text: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ.", count: 1 }
       ],
       "أذكار النوم": [
-        { text: "بِاسْمِكَ رَبِّي
+        { text: "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ.", count: 1 }
+      ],
+      "بعد الصلاة": [
+        { text: "أَسْتَغْفِرُ اللَّهَ (ثَلاَثاً)، اللَّهُمَّ أَنْتَ السَّلاَمُ وَمِنْكَ السَّلاَمُ تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالإِكْرَامِ.", count: 1 },
+        { text: "سُبْحَانَ اللَّهِ", count: 33 }
+      ]
+    };
+
+    function openAzkar(category) {
+      const homeView = document.getElementById('home-view');
+      const azkarView = document.getElementById('azkar-view');
+      const categoryTitle = document.getElementById('category-title');
+      const listDiv = document.getElementById('azkar-list');
+
+      if (!homeView || !azkarView || !categoryTitle || !listDiv) return;
+
+      homeView.style.display = 'none';
+      azkarView.style.display = 'block';
+      categoryTitle.innerText = category;
+      listDiv.innerHTML = '';
+
+      const items = azkarData[category] || [];
+      items.forEach((item, index) => {
+        const itemBox = document.createElement('div');
+        itemBox.className = 'zkr-box';
+        itemBox.innerHTML = `
+          <div class="zkr-text">${item.text}</div>
+          <button class="counter-btn" id="btn-${index}" onclick="decreaseCount(${index}, ${item.count})">
+            التكرار: <span id="count-${index}">${item.count}</span>
+          </button>
+        `;
+        listDiv.appendChild(itemBox);
+      });
+    }
+
+    function decreaseCount(index, initialCount) {
+      const countSpan = document.getElementById(`count-${index}`);
+      const btn = document.getElementById(`btn-${index}`);
+      if (!countSpan || !btn) return;
+
+      let current = parseInt(countSpan.innerText, 10);
+      if (isNaN(current)) current = initialCount;
+
+      if (current > 1) {
+        current--;
+        countSpan.innerText = current;
+      } else if (current === 1) {
+        countSpan.innerText = 0;
+        btn.innerText = "تم ✔️";
+        btn.classList.add('done');
+      }
+    }
+
+    function showHome() {
+      const homeView = document.getElementById('home-view');
+      const azkarView = document.getElementById('azkar-view');
+      if (homeView) homeView.style.display = 'block';
+      if (azkarView) azkarView.style.display = 'none';
+    }
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
