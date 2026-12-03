@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -28,9 +29,9 @@
     }
     .header h1 { margin: 0; font-size: 18px; }
     .btn-sm {
-      background: rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.22);
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.35);
+      border: 1px solid rgba(255,255,255,0.4);
       border-radius: 8px;
       padding: 6px 12px;
       font-size: 13px;
@@ -44,7 +45,7 @@
       color: #fff;
       font-weight: 700;
       font-size: 16px;
-      min-height: 102px;
+      min-height: 100px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -57,7 +58,6 @@
     .c4 { background: #227a3d; }
     .c5 { background: #197287; }
     .c6 { background: #b85a14; }
-    .c7 { background: #677e17; }
     .box {
       background: #fff;
       border: 1px solid #dce3d9;
@@ -217,22 +217,22 @@
 <body>
   <div class="header">
     <h1 id="title">ورد اليوم</h1>
-    <button class="btn-sm hidden" id="backBtn" onclick="handleBack()">رجوع</button>
+    <button class="btn-sm hidden" id="backBtn" onclick="onBackClick()">رجوع</button>
   </div>
 
   <div class="wrap">
-    <!-- ورد اليوم والختمة -->
+    <!-- 1. ورد اليوم -->
     <div id="tab-ward">
-      <div class="box" id="wardSummaryBox">
-        <div id="wardTitle" style="font-size:14px;font-weight:700;color:#556350;">الورد الحالي - اليوم 1</div>
-        <div class="khatmah-range" id="wardRange">صفحة 1 إلى صفحة 61</div>
+      <div class="box" id="wardMainView">
+        <div id="wardTitle" style="font-size:14px;font-weight:700;color:#556350;"></div>
+        <div class="khatmah-range" id="wardRange"></div>
         <div class="info-stat">
-          <span id="pagesCount">عدد الصفحات: 61 صفحة</span>
-          <span id="juzCount">الأجزاء: 1 - 4</span>
+          <span id="pagesCount"></span>
+          <span id="juzCount"></span>
         </div>
 
         <div class="btn-group">
-          <button class="btn-green" onclick="readCurrentWard()">اقرأ الورد</button>
+          <button class="btn-green" onclick="openWardReader()">اقرأ الورد</button>
           <button class="btn-yellow" onclick="completeWard()">أتممت القراءة</button>
         </div>
 
@@ -240,15 +240,15 @@
           <div class="progress-bar-fill" id="khatmahProgress"></div>
         </div>
         <div class="info-stat">
-          <span id="pastWards">الأوراد السابقة: 0</span>
-          <span id="nextWards">الأوراد القادمة: 9</span>
+          <span id="pastWards"></span>
+          <span id="nextWards"></span>
         </div>
       </div>
 
-      <div class="box" id="wardSettingsBox">
+      <div class="box" id="wardPlanView">
         <strong>إعدادات خطة الختمة</strong>
         <div style="margin-top:10px;">
-          <label style="font-size:12px;color:#556350;">اختر مدة الختمة:</label>
+          <label style="font-size:12px;color:#556350;">مدة الختمة:</label>
           <select id="daysSelect" onchange="changeKhatmahDays(this.value)">
             <option value="10">ختمة في 10 أيام (حوالي 61 صفحة/يوم)</option>
             <option value="15">ختمة في 15 يوم (حوالي 41 صفحة/يوم)</option>
@@ -258,20 +258,20 @@
         <button class="btn-green" style="margin-top:10px;" onclick="resetKhatmah()">بدء ختمة جديدة من اليوم 1</button>
       </div>
 
-      <div class="box hidden" id="wardReaderBox">
-        <div id="wardHeading" style="font-weight:800;font-size:16px;margin-bottom:8px;color:#2b591b;"></div>
-        <div id="wardBody"></div>
+      <div class="box hidden" id="wardReadView">
+        <div id="wardReadHeading" style="font-weight:800;font-size:16px;margin-bottom:8px;color:#2b591b;"></div>
+        <div id="wardReadBody"></div>
         <button class="btn-yellow" style="margin-top:14px;" onclick="completeWard()">أتممت قراءة هذا الورد</button>
       </div>
     </div>
 
-    <!-- الأذكار -->
+    <!-- 2. الأذكار -->
     <div id="tab-azkar" class="hidden">
-      <div class="grid" id="cards"></div>
-      <div id="reader" class="hidden"></div>
+      <div class="grid" id="azkarCardsView"></div>
+      <div id="azkarReadView" class="hidden"></div>
     </div>
 
-    <!-- الصلاة -->
+    <!-- 3. الصلاة -->
     <div id="tab-prayer" class="hidden">
       <div class="hero">
         <div id="nextLabel">القادم: الفجر</div>
@@ -285,16 +285,16 @@
       </div>
     </div>
 
-    <!-- الفهرس (القرآن الكامل) -->
+    <!-- 4. الفهرس -->
     <div id="tab-quran" class="hidden">
-      <div class="box" id="surahList"></div>
-      <div class="box hidden" id="surahReader">
+      <div class="box" id="surahListView"></div>
+      <div class="box hidden" id="surahReadView">
         <div id="surahHeading" style="font-weight:700;font-size:17px;margin-bottom:10px;color:#2b591b;"></div>
         <div class="quran-text" id="surahBody"></div>
       </div>
     </div>
 
-    <!-- المزيد -->
+    <!-- 5. المزيد -->
     <div id="tab-more" class="hidden">
       <div class="box">
         <strong>السنن القرآنية واليومية</strong><br><br>
@@ -318,9 +318,10 @@
 
   <script>
     const TOTAL_PAGES = 604;
-    let khatmahDays = parseInt(localStorage.getItem("khatmah_days") || "10");
-    let currentDay = parseInt(localStorage.getItem("khatmah_current_day") || "1");
-    let currentTab = "ward";
+    let khatmahDays = parseInt(localStorage.getItem("khatmah_days") || "10", 10);
+    let currentDay = parseInt(localStorage.getItem("khatmah_current_day") || "1", 10);
+    let activeTab = "ward";
+    let subScreenOpen = false;
 
     const azkarData = [
       { id: "m", name: "أذكار الصباح", cls: "c1", items: [
@@ -377,7 +378,7 @@
       const pagesPerDay = Math.ceil(TOTAL_PAGES / khatmahDays);
       const startPage = (currentDay - 1) * pagesPerDay + 1;
       const endPage = Math.min(TOTAL_PAGES, currentDay * pagesPerDay);
-      return { startPage, endPage, pagesPerDay };
+      return { startPage, endPage };
     }
 
     function renderWardInfo() {
@@ -400,51 +401,20 @@
       document.getElementById("nextWards").textContent = `الأوراد القادمة: ${Math.max(0, khatmahDays - currentDay)}`;
     }
 
-    function completeWard() {
-      if (currentDay < khatmahDays) {
-        currentDay++;
-        localStorage.setItem("khatmah_current_day", currentDay);
-        closeWardReader();
-        renderWardInfo();
-        alert(`تم تسجيل إتمام الورد والانتقال إلى اليوم ${currentDay}`);
-      } else {
-        document.getElementById("khatmahProgress").style.width = "100%";
-        alert("مبارك! أتممت أيام خطة الختمة.");
-      }
-    }
-
-    function changeKhatmahDays(val) {
-      khatmahDays = parseInt(val);
-      currentDay = 1;
-      localStorage.setItem("khatmah_days", khatmahDays);
-      localStorage.setItem("khatmah_current_day", 1);
-      closeWardReader();
-      renderWardInfo();
-    }
-
-    function resetKhatmah() {
-      currentDay = 1;
-      localStorage.setItem("khatmah_current_day", 1);
-      closeWardReader();
-      renderWardInfo();
-      alert("تم بدء ختمة جديدة من اليوم الأول.");
-    }
-
-    async function readCurrentWard() {
+    async function openWardReader() {
       const { startPage, endPage } = getWardRange();
-      document.getElementById("wardSummaryBox").classList.add("hidden");
-      document.getElementById("wardSettingsBox").classList.add("hidden");
-      const readerBox = document.getElementById("wardReaderBox");
-      readerBox.classList.remove("hidden");
+      subScreenOpen = true;
+      document.getElementById("wardMainView").classList.add("hidden");
+      document.getElementById("wardPlanView").classList.add("hidden");
+      document.getElementById("wardReadView").classList.remove("hidden");
       document.getElementById("backBtn").classList.remove("hidden");
 
-      document.getElementById("wardHeading").textContent = `ورد اليوم ${currentDay} (صفحة ${startPage} إلى ${endPage})`;
-      const bodyEl = document.getElementById("wardBody");
-      bodyEl.innerHTML = "جاري تحميل صفحات الورد من المصدر...";
+      document.getElementById("wardReadHeading").textContent = `ورد اليوم ${currentDay} (صفحة ${startPage} إلى ${endPage})`;
+      const bodyEl = document.getElementById("wardReadBody");
+      bodyEl.innerHTML = "جاري تحميل صفحات الورد...";
 
-      // نجلب أول 3 صفحات كبداية سريعة وخفيفة، مع إمكانية تحميل بقية صفحات الورد بالضغط
       const previewEnd = Math.min(endPage, startPage + 2);
-      let htmlParts = [];
+      const chunks = [];
 
       for (let p = startPage; p <= previewEnd; p++) {
         try {
@@ -454,82 +424,124 @@
             const ayahsHtml = json.data.ayahs
               .map(a => `${a.text} <span class="ayah-num">(${a.numberInSurah})</span>`)
               .join(" ");
-            htmlParts.push(`<div class="page-tag">صفحة ${p}</div><div class="quran-text">${ayahsHtml}</div>`);
+            chunks.push(`<div class="page-tag">صفحة ${p}</div><div class="quran-text">${ayahsHtml}</div>`);
           }
-        } catch (e) {
-          htmlParts.push(`<div class="page-tag">صفحة ${p}</div><div class="note-txt">تعذر تحميل هذه الصفحة حالياً.</div>`);
+        } catch (err) {
+          chunks.push(`<div class="page-tag">صفحة ${p}</div><div class="note-txt">تعذر تحميل هذه الصفحة حالياً.</div>`);
         }
       }
 
       if (endPage > previewEnd) {
-        htmlParts.push(`<div class="note-txt" style="margin-top:12px;">معروض الصفحات ${startPage} إلى ${previewEnd} من أصل ${endPage} صفحة في ورد اليوم لتخفيف التحميل.</div>`);
+        chunks.push(`<div class="note-txt" style="margin-top:12px;">معروض الصفحات ${startPage} إلى ${previewEnd} من ${endPage} صفحة لتخفيف التحميل.</div>`);
       }
 
-      bodyEl.innerHTML = htmlParts.join("");
+      bodyEl.innerHTML = chunks.join("");
     }
 
-    function closeWardReader() {
-      document.getElementById("wardReaderBox").classList.add("hidden");
-      document.getElementById("wardSummaryBox").classList.remove("hidden");
-      document.getElementById("wardSettingsBox").classList.remove("hidden");
-      if (currentTab === "ward") document.getElementById("backBtn").classList.add("hidden");
+    function completeWard() {
+      if (currentDay < khatmahDays) {
+        currentDay++;
+        localStorage.setItem("khatmah_current_day", String(currentDay));
+        resetSubScreens();
+        renderWardInfo();
+        alert(`تم تسجيل إتمام الورد والانتقال لليوم ${currentDay}`);
+      } else {
+        document.getElementById("khatmahProgress").style.width = "100%";
+        alert("مبارك! أتممت أيام خطة الختمة.");
+      }
     }
 
-    function drawCards() {
-      const el = document.getElementById("cards");
-      el.innerHTML = "";
+    function changeKhatmahDays(val) {
+      khatmahDays = parseInt(val, 10);
+      currentDay = 1;
+      localStorage.setItem("khatmah_days", String(khatmahDays));
+      localStorage.setItem("khatmah_current_day", "1");
+      resetSubScreens();
+      renderWardInfo();
+    }
+
+    function resetKhatmah() {
+      currentDay = 1;
+      localStorage.setItem("khatmah_current_day", "1");
+      resetSubScreens();
+      renderWardInfo();
+      alert("تم بدء ختمة جديدة من اليوم الأول.");
+    }
+
+    function drawAzkarCards() {
+      const container = document.getElementById("azkarCardsView");
+      container.innerHTML = "";
       azkarData.forEach(cat => {
-        const div = document.createElement("div");
-        div.className = "card " + cat.cls;
-        div.innerHTML = `<span>${cat.name}</span><small>${cat.items.length} أذكار</small>`;
-        div.onclick = () => openCat(cat.id);
-        el.appendChild(div);
+        const card = document.createElement("div");
+        card.className = "card " + cat.cls;
+        card.innerHTML = `<span>${cat.name}</span><small>${cat.items.length} أذكار</small>`;
+        card.onclick = () => openAzkarCat(cat.id);
+        container.appendChild(card);
       });
     }
 
-    function openCat(id) {
+    function openAzkarCat(id) {
       const cat = azkarData.find(x => x.id === id);
       if (!cat) return;
-      document.getElementById("cards").classList.add("hidden");
-      const reader = document.getElementById("reader");
-      reader.classList.remove("hidden");
+      subScreenOpen = true;
+      document.getElementById("azkarCardsView").classList.add("hidden");
+      const readView = document.getElementById("azkarReadView");
+      readView.classList.remove("hidden");
       document.getElementById("backBtn").classList.remove("hidden");
       document.getElementById("title").textContent = cat.name;
-      reader.innerHTML = "";
+      readView.innerHTML = "";
 
-      cat.items.forEach((z, i) => {
-        const k = id + "_" + i;
-        const rem = counts[k] !== undefined ? counts[k] : z.c;
+      cat.items.forEach((z, idx) => {
+        const key = id + "_" + idx;
+        const rem = counts[key] !== undefined ? counts[key] : z.c;
         const box = document.createElement("div");
         box.className = "box";
+
         const btn = document.createElement("button");
         btn.className = "count-btn" + (rem <= 0 ? " done" : "");
         btn.textContent = rem <= 0 ? "اكتمل الذكر" : "المتبقي: " + rem;
         btn.onclick = () => {
-          let cur = counts[k] !== undefined ? counts[k] : z.c;
+          let cur = counts[key] !== undefined ? counts[key] : z.c;
           if (cur > 0) {
             cur--;
-            counts[k] = cur;
+            counts[key] = cur;
             localStorage.setItem("counts_v1", JSON.stringify(counts));
           }
           btn.textContent = cur <= 0 ? "اكتمل الذكر" : "المتبقي: " + cur;
           if (cur <= 0) btn.classList.add("done");
         };
+
         box.innerHTML = `<p class="zekr-txt">${z.t}</p><div class="note-txt">${z.n}</div>`;
         box.appendChild(btn);
-        reader.appendChild(box);
+        readView.appendChild(box);
       });
     }
 
-    function showCards() {
-      document.getElementById("reader").classList.add("hidden");
-      document.getElementById("cards").classList.remove("hidden");
-      document.getElementById("backBtn").classList.add("hidden");
-      document.getElementById("title").textContent = "الأذكار";
+    function drawPrayers() {
+      document.getElementById("prayerTable").innerHTML =
+        prayers.map(([n, t]) => `<div class="row"><strong>${n}</strong><span>${t}</span></div>`).join("");
+
+      document.getElementById("timesEditor").innerHTML =
+        prayers.map(([n, t], idx) => `
+          <div>
+            <label>${n}</label>
+            <input type="time" id="p_in_${idx}" value="${t}" />
+          </div>
+        `).join("");
     }
 
-    function handleBack() {
-      if (currentTab === "ward") {
-        closeWardReader();
-      } else if (currentTab === "azkar") {
-      
+    function saveTimes() {
+      prayers = prayers.map(([n, oldT], idx) => {
+        const v = document.getElementById("p_in_" + idx)?.value;
+        return [n, v || oldT];
+      });
+      localStorage.setItem("prayers_v1", JSON.stringify(prayers));
+      drawPrayers();
+      tickClock();
+      alert("تم حفظ مواقيت الصلاة");
+    }
+
+    function tickClock() {
+      const now = new Date();
+      let target = null;
+      let targetName = prayers
