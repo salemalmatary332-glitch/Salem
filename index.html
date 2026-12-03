@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الأذكار والصلاة</title>
+  <title>الأذكار والقرآن والصلاة</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#2d5a1e" />
+  <meta name="theme-color" content="#2b591b" />
   <style>
     * { box-sizing: border-box; }
     body {
@@ -24,7 +24,7 @@
       align-items: center;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
     }
     .header h1 { margin: 0; font-size: 18px; }
     .btn-sm {
@@ -36,7 +36,7 @@
       font-size: 13px;
       cursor: pointer;
     }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 14px; }
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .card {
       border-radius: 14px;
@@ -44,19 +44,20 @@
       color: #fff;
       font-weight: 700;
       font-size: 16px;
-      min-height: 105px;
+      min-height: 102px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
     }
-    .card small { font-weight: 400; font-size: 12px; opacity: 0.9; }
+    .card small { font-weight: 400; font-size: 12px; opacity: 0.92; }
     .c1 { background: #1f63a8; }
     .c2 { background: #5a2c82; }
     .c3 { background: #7b246b; }
     .c4 { background: #227a3d; }
     .c5 { background: #197287; }
     .c6 { background: #b85a14; }
+    .c7 { background: #677e17; }
     .box {
       background: #fff;
       border: 1px solid #dce3d9;
@@ -64,7 +65,8 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-    .zekr-txt { font-size: 19px; line-height: 1.9; margin: 0 0 10px; font-weight: 600; }
+    .zekr-txt { font-size: 20px; line-height: 1.95; margin: 0 0 8px; font-weight: 600; }
+    .note-txt { font-size: 12.5px; color: #5b6658; margin-bottom: 12px; }
     .count-btn {
       width: 100%;
       border: none;
@@ -89,11 +91,40 @@
     .row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       padding: 12px 0;
       border-bottom: 1px solid #e6ece3;
       font-size: 15px;
+      cursor: pointer;
     }
     .row:last-child { border-bottom: none; }
+    .times-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 10px 0 12px;
+    }
+    .times-grid label { display: block; font-size: 12px; color: #5b6658; margin-bottom: 4px; }
+    .times-grid input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #cfd8cb;
+      background: #f8faf7;
+    }
+    .quran-text {
+      font-size: 23px;
+      line-height: 2.15;
+      text-align: justify;
+      color: #161d14;
+    }
+    .ayah-num {
+      display: inline-block;
+      font-size: 14px;
+      color: #2b591b;
+      font-weight: 700;
+      margin: 0 4px;
+    }
     .nav {
       position: fixed;
       bottom: 0;
@@ -102,16 +133,17 @@
       height: 64px;
       background: #171a16;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 20;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 30;
     }
     .nav button {
       background: none;
       border: none;
       color: #b4bdb0;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      padding: 4px 2px;
     }
     .nav button.active { color: #8ce06d; }
     .hidden { display: none; }
@@ -120,33 +152,57 @@
 <body>
   <div class="header">
     <h1 id="title">الأذكار</h1>
-    <button class="btn-sm hidden" id="backBtn" onclick="showCards()">رجوع</button>
+    <button class="btn-sm hidden" id="backBtn" onclick="handleBack()">رجوع</button>
   </div>
 
   <div class="wrap">
+    <!-- الأذكار -->
     <div id="tab-azkar">
       <div class="grid" id="cards"></div>
       <div id="reader" class="hidden"></div>
     </div>
 
+    <!-- الصلاة -->
     <div id="tab-prayer" class="hidden">
       <div class="hero">
-        <div id="nextLabel">الصلاة القادمة</div>
+        <div id="nextLabel">القادم: الفجر</div>
         <div class="clock" id="clock">00:00:00</div>
       </div>
       <div class="box" id="prayerTable"></div>
+      <div class="box">
+        <strong>تعديل مواقيت مدينتك</strong>
+        <div class="times-grid" id="timesEditor"></div>
+        <button class="count-btn" onclick="saveTimes()">حفظ المواقيت</button>
+      </div>
     </div>
 
+    <!-- القرآن الكامل -->
+    <div id="tab-quran" class="hidden">
+      <div class="box" id="lastSurahBox"></div>
+      <div class="box" id="surahList"></div>
+      <div class="box hidden" id="surahReader">
+        <div id="surahHeading" style="font-weight:700;font-size:17px;margin-bottom:10px;color:#2b591b;"></div>
+        <div class="quran-text" id="surahBody"></div>
+      </div>
+    </div>
+
+    <!-- السنن -->
     <div id="tab-sunnah" class="hidden">
       <div class="box"><strong>سورة الكهف يوم الجمعة</strong><br>قراءتها في يوم الجمعة نور ما بين الجمعتين.</div>
       <div class="box"><strong>سورة الملك قبل النوم</strong><br>المحافظة على قراءتها كل ليلة.</div>
       <div class="box"><strong>السنن الرواتب</strong><br>ركعتان قبل الفجر، وأربع قبل الظهر وركعتان بعدها، وركعتان بعد المغرب، وركعتان بعد العشاء.</div>
+      <div class="box"><strong>صلاة الضحى وقيام الليل</strong><br>ركعات خفيفة تزيد القرب والخشوع في اليوم.</div>
     </div>
 
+    <!-- المزيد -->
     <div id="tab-more" class="hidden">
       <div class="box">
-        <strong>إعادة ضبط العدّادات</strong><br><br>
-        <button class="count-btn" onclick="resetAll()">تصفير الأرقام</button>
+        <strong>إعادة ضبط عدّادات الأذكار</strong><br><br>
+        <button class="count-btn" onclick="resetAll()">تصفير عدّادات التكرار</button>
+      </div>
+      <div class="box">
+        <strong>ملاحظة الدقة</strong><br>
+        نصوص القرآن تُجلب مباشرة من خدمة قرآنية موثوقة عند فتح السورة، ومواقيت الصلاة قابلة للتعديل اليدوي لتناسب مدينتك بدقة.
       </div>
     </div>
   </div>
@@ -154,41 +210,47 @@
   <div class="nav">
     <button class="active" id="b-azkar" onclick="setTab('azkar')">الأذكار</button>
     <button id="b-prayer" onclick="setTab('prayer')">الصلاة</button>
+    <button id="b-quran" onclick="setTab('quran')">القرآن</button>
     <button id="b-sunnah" onclick="setTab('sunnah')">السنن</button>
     <button id="b-more" onclick="setTab('more')">المزيد</button>
   </div>
 
   <script>
-    const data = [
-      { id: "m", name: "أذكار الصباح", cls: "c1", azkar: [
-        { t: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.", c: 1 },
-        { t: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.", c: 1 },
-        { t: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", c: 100 }
+    const azkarData = [
+      { id: "m", name: "أذكار الصباح", cls: "c1", items: [
+        { t: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", c: 1, n: "مرة واحدة" },
+        { t: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.", c: 1, n: "مرة واحدة" },
+        { t: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", c: 100, n: "مائة مرة" }
       ]},
-      { id: "e", name: "أذكار المساء", cls: "c2", azkar: [
-        { t: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.", c: 1 },
-        { t: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.", c: 1 },
-        { t: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", c: 3 }
+      { id: "e", name: "أذكار المساء", cls: "c2", items: [
+        { t: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", c: 1, n: "مرة واحدة" },
+        { t: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.", c: 1, n: "مرة واحدة" },
+        { t: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", c: 3, n: "ثلاث مرات" }
       ]},
-      { id: "s", name: "أذكار النوم", cls: "c3", azkar: [
-        { t: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.", c: 1 },
-        { t: "سُبْحَانَ اللَّهِ.", c: 33 },
-        { t: "الْحَمْدُ لِلَّهِ.", c: 33 },
-        { t: "اللَّهُ أَكْبَرُ.", c: 34 }
+      { id: "s", name: "أذكار النوم", cls: "c3", items: [
+        { t: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.", c: 1, n: "عند النوم" },
+        { t: "سُبْحَانَ اللَّهِ.", c: 33, n: "33 مرة" },
+        { t: "الْحَمْدُ لِلَّهِ.", c: 33, n: "33 مرة" },
+        { t: "اللَّهُ أَكْبَرُ.", c: 34, n: "34 مرة" }
       ]},
-      { id: "p", name: "بعد الصلاة", cls: "c4", azkar: [
-        { t: "أَسْتَغْفِرُ اللَّهَ.", c: 3 },
-        { t: "اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ.", c: 1 }
+      { id: "p", name: "بعد الصلاة", cls: "c4", items: [
+        { t: "أَسْتَغْفِرُ اللَّهَ.", c: 3, n: "ثلاث مرات" },
+        { t: "اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ.", c: 1, n: "مرة واحدة" }
       ]},
-      { id: "w", name: "الاستيقاظ", cls: "c5", azkar: [
-        { t: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ.", c: 1 }
+      { id: "w", name: "الاستيقاظ", cls: "c5", items: [
+        { t: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ.", c: 1, n: "عند الاستيقاظ" }
       ]},
-      { id: "d", name: "أدعية مأثورة", cls: "c6", azkar: [
-        { t: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ.", c: 3 }
+      { id: "mo", name: "أذكار المسجد", cls: "c6", items: [
+        { t: "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ.", c: 1, n: "عند الدخول" },
+        { t: "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ.", c: 1, n: "عند الخروج" }
+      ]},
+      { id: "d", name: "أدعية مأثورة", cls: "c7", items: [
+        { t: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ.", c: 3, n: "دعاء جامع" },
+        { t: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى.", c: 1, n: "دعاء مأثور" }
       ]}
     ];
 
-    const times = [
+    const defaultPrayers = [
       ["الفجر", "04:50"],
       ["الشروق", "06:08"],
       ["الظهر", "11:50"],
@@ -197,22 +259,40 @@
       ["العشاء", "19:02"]
     ];
 
-    let counts = JSON.parse(localStorage.getItem("c_map") || "{}");
+    const surahsMeta = [
+      [1,"الفاتحة"],[2,"البقرة"],[3,"آل عمران"],[4,"النساء"],[5,"المائدة"],[6,"الأنعام"],[7,"الأعراف"],[8,"الأنفال"],[9,"التوبة"],[10,"يونس"],
+      [11,"هود"],[12,"يوسف"],[13,"الرعد"],[14,"إبراهيم"],[15,"الحجر"],[16,"النحل"],[17,"الإسراء"],[18,"الكهف"],[19,"مريم"],[20,"طه"],
+      [21,"الأنبياء"],[22,"الحج"],[23,"المؤمنون"],[24,"النور"],[25,"الفرقان"],[26,"الشعراء"],[27,"النمل"],[28,"القصص"],[29,"العنكبوت"],[30,"الروم"],
+      [31,"لقمان"],[32,"السجدة"],[33,"الأحزاب"],[34,"سبأ"],[35,"فاطر"],[36,"يس"],[37,"الصافات"],[38,"ص"],[39,"الزمر"],[40,"غافر"],
+      [41,"فصلت"],[42,"الشورى"],[43,"الزخرف"],[44,"الدخان"],[45,"الجاثية"],[46,"الأحقاف"],[47,"محمد"],[48,"الفتح"],[49,"الحجرات"],[50,"ق"],
+      [51,"الذاريات"],[52,"الطور"],[53,"النجم"],[54,"القمر"],[55,"الرحمن"],[56,"الواقعة"],[57,"الحديد"],[58,"المجادلة"],[59,"الحشر"],[60,"الممتحنة"],
+      [61,"الصف"],[62,"الجمعة"],[63,"المنافقون"],[64,"التغابن"],[65,"الطلاق"],[66,"التحريم"],[67,"الملك"],[68,"القلم"],[69,"الحاقة"],[70,"المعارج"],
+      [71,"نوح"],[72,"الجن"],[73,"المزمل"],[74,"المدثر"],[75,"القيامة"],[76,"الإنسان"],[77,"المرسلات"],[78,"النبأ"],[79,"النازعات"],[80,"عبس"],
+      [81,"التكوير"],[82,"الانفطار"],[83,"المطففين"],[84,"الانشقاق"],[85,"البروج"],[86,"الطارق"],[87,"الأعلى"],[88,"الغاشية"],[89,"الفجر"],[90,"البلد"],
+      [91,"الشمس"],[92,"الليل"],[93,"الضحى"],[94,"الشرح"],[95,"التين"],[96,"العلق"],[97,"القدر"],[98,"البينة"],[99,"الزلزلة"],[100,"العاديات"],
+      [101,"القارعة"],[102,"التكاثر"],[103,"العصر"],[104,"الهمزة"],[105,"الفيل"],[106,"قريش"],[107,"الماعون"],[108,"الكوثر"],[109,"الكافرون"],[110,"النصر"],
+      [111,"المسد"],[112,"الإخلاص"],[113,"الفلق"],[114,"الناس"]
+    ];
+
+    let prayers = JSON.parse(localStorage.getItem("prayers_v1") || "null") || defaultPrayers;
+    let counts = JSON.parse(localStorage.getItem("counts_v1") || "{}");
+    let currentTab = "azkar";
+    let readingSurah = false;
 
     function drawCards() {
       const el = document.getElementById("cards");
       el.innerHTML = "";
-      data.forEach(cat => {
+      azkarData.forEach(cat => {
         const div = document.createElement("div");
         div.className = "card " + cat.cls;
-        div.innerHTML = `<span>${cat.name}</span><small>${cat.azkar.length} أذكار</small>`;
+        div.innerHTML = `<span>${cat.name}</span><small>${cat.items.length} أذكار</small>`;
         div.onclick = () => openCat(cat.id);
         el.appendChild(div);
       });
     }
 
     function openCat(id) {
-      const cat = data.find(x => x.id === id);
+      const cat = azkarData.find(x => x.id === id);
       if (!cat) return;
       document.getElementById("cards").classList.add("hidden");
       const reader = document.getElementById("reader");
@@ -221,7 +301,7 @@
       document.getElementById("title").textContent = cat.name;
       reader.innerHTML = "";
 
-      cat.azkar.forEach((z, i) => {
+      cat.items.forEach((z, i) => {
         const k = id + "_" + i;
         const rem = counts[k] !== undefined ? counts[k] : z.c;
         const box = document.createElement("div");
@@ -234,12 +314,12 @@
           if (cur > 0) {
             cur--;
             counts[k] = cur;
-            localStorage.setItem("c_map", JSON.stringify(counts));
+            localStorage.setItem("counts_v1", JSON.stringify(counts));
           }
           btn.textContent = cur <= 0 ? "اكتمل الذكر" : "المتبقي: " + cur;
           if (cur <= 0) btn.classList.add("done");
         };
-        box.innerHTML = `<p class="zekr-txt">${z.t}</p>`;
+        box.innerHTML = `<p class="zekr-txt">${z.t}</p><div class="note-txt">${z.n}</div>`;
         box.appendChild(btn);
         reader.appendChild(box);
       });
@@ -252,28 +332,58 @@
       document.getElementById("title").textContent = "الأذكار";
     }
 
+    function handleBack() {
+      if (currentTab === "quran" && readingSurah) {
+        closeSurah();
+      } else {
+        showCards();
+      }
+    }
+
     function setTab(name) {
-      ["azkar", "prayer", "sunnah", "more"].forEach(t => {
+      currentTab = name;
+      ["azkar", "prayer", "quran", "sunnah", "more"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
         document.getElementById("b-" + t).classList.toggle("active", t === name);
       });
       document.getElementById("backBtn").classList.add("hidden");
-      const titles = { azkar: "الأذكار", prayer: "الصلاة", sunnah: "السنن", more: "المزيد" };
+      readingSurah = false;
+      const titles = { azkar: "الأذكار", prayer: "الصلاة", quran: "القرآن الكريم", sunnah: "السنن", more: "المزيد" };
       document.getElementById("title").textContent = titles[name];
       if (name === "azkar") showCards();
+      if (name === "quran") closeSurah();
     }
 
     function drawPrayers() {
-      const box = document.getElementById("prayerTable");
-      box.innerHTML = times.map(([n, t]) => `<div class="row"><strong>${n}</strong><span>${t}</span></div>`).join("");
+      document.getElementById("prayerTable").innerHTML =
+        prayers.map(([n, t]) => `<div class="row"><strong>${n}</strong><span>${t}</span></div>`).join("");
+
+      document.getElementById("timesEditor").innerHTML =
+        prayers.map(([n, t], idx) => `
+          <div>
+            <label>${n}</label>
+            <input type="time" id="p_in_${idx}" value="${t}" />
+          </div>
+        `).join("");
+    }
+
+    function saveTimes() {
+      prayers = prayers.map(([n, oldT], idx) => {
+        const v = document.getElementById("p_in_" + idx)?.value;
+        return [n, v || oldT];
+      });
+      localStorage.setItem("prayers_v1", JSON.stringify(prayers));
+      drawPrayers();
+      tickClock();
+      alert("تم حفظ مواقيت الصلاة");
     }
 
     function tickClock() {
       const now = new Date();
       let target = null;
-      let targetName = "الفجر";
+      let targetName = prayers[0][0];
 
-      for (const [n, t] of times) {
+      for (const [n, t] of prayers) {
         const [h, m] = t.split(":").map(Number);
         const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
         if (d > now) {
@@ -283,9 +393,9 @@
         }
       }
       if (!target) {
-        const [h, m] = times[0][1].split(":").map(Number);
+        const [h, m] = prayers[0][1].split(":").map(Number);
         target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, h, m, 0);
-        targetName = times[0][0];
+        targetName = prayers[0][0];
       }
 
       const sec = Math.max(0, Math.floor((target - now) / 1000));
@@ -296,14 +406,83 @@
       document.getElementById("clock").textContent = `${hh}:${mm}:${ss}`;
     }
 
+    function drawSurahs() {
+      const last = JSON.parse(localStorage.getItem("last_surah") || "null");
+      const lastBox = document.getElementById("lastSurahBox");
+      if (last) {
+        lastBox.innerHTML = `<div class="row" onclick="loadSurah(${last.num}, '${last.name}')">
+          <div><strong>آخر سورة فتحتها: ${last.name}</strong><br><small style="color:#5b6658">اضغط للمتابعة</small></div>
+          <span>فتح</span>
+        </div>`;
+      } else {
+        lastBox.innerHTML = `<strong>فهرس السور</strong><br><small style="color:#5b6658">اختر سورة لعرض آياتها</small>`;
+      }
+
+      document.getElementById("surahList").innerHTML = surahsMeta
+        .map(([num, name]) => `<div class="row" onclick="loadSurah(${num}, '${name}')"><strong>${num}. سورة ${name}</strong><span>اقرأ</span></div>`)
+        .join("");
+    }
+
+    async function loadSurah(num, name) {
+      readingSurah = true;
+      document.getElementById("lastSurahBox").classList.add("hidden");
+      document.getElementById("surahList").classList.add("hidden");
+      const reader = document.getElementById("surahReader");
+      reader.classList.remove("hidden");
+      document.getElementById("backBtn").classList.remove("hidden");
+      document.getElementById("title").textContent = "سورة " + name;
+      document.getElementById("surahHeading").textContent = `سورة ${name} (رقم ${num})`;
+      document.getElementById("surahBody").textContent = "جاري جلب الآيات من المصدر...";
+
+      localStorage.setItem("last_surah", JSON.stringify({ num, name }));
+      const cacheKey = "quran_surah_" + num;
+      const cached = localStorage.getItem(cacheKey);
+
+      try {
+        let ayahs = null;
+        if (cached) {
+          ayahs = JSON.parse(cached);
+        } else {
+          const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`);
+          const json = await res.json();
+          if (json && json.data && Array.isArray(json.data.ayahs)) {
+            ayahs = json.data.ayahs;
+            localStorage.setItem(cacheKey, JSON.stringify(ayahs));
+          }
+        }
+
+        if (!ayahs) {
+          document.getElementById("surahBody").textContent = "تعذر تحميل نص السورة حالياً، تأكد من الاتصال بالإنترنت.";
+          return;
+        }
+
+        document.getElementById("surahBody").innerHTML = ayahs
+          .map(a => `${a.text} <span class="ayah-num">(${a.numberInSurah})</span>`)
+          .join(" ");
+      } catch (e) {
+        document.getElementById("surahBody").textContent = "تعذر الاتصال بمصدر القرآن حالياً.";
+      }
+    }
+
+    function closeSurah() {
+      readingSurah = false;
+      document.getElementById("surahReader").classList.add("hidden");
+      document.getElementById("lastSurahBox").classList.remove("hidden");
+      document.getElementById("surahList").classList.remove("hidden");
+      document.getElementById("backBtn").classList.add("hidden");
+      document.getElementById("title").textContent = "القرآن الكريم";
+      drawSurahs();
+    }
+
     function resetAll() {
       counts = {};
-      localStorage.removeItem("c_map");
-      alert("تم التصفير");
+      localStorage.removeItem("counts_v1");
+      alert("تم تصفير العدّادات");
     }
 
     drawCards();
     drawPrayers();
+    drawSurahs();
     tickClock();
     setInterval(tickClock, 1000);
   </script>
