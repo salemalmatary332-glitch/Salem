@@ -62,8 +62,73 @@
       background: #fff;
       border: 1px solid #dce3d9;
       border-radius: 14px;
-      padding: 14px;
+      padding: 16px;
       margin-bottom: 12px;
+    }
+    .khatmah-card {
+      background: #ffffff;
+      border: 1px solid #d4dec9;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .khatmah-title {
+      font-size: 14px;
+      color: #556350;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .khatmah-range {
+      font-size: 18px;
+      font-weight: 800;
+      color: #2b591b;
+      margin-bottom: 14px;
+    }
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .btn-green {
+      background: #2b591b;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-yellow {
+      background: #e6ab09;
+      color: #1c1800;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .progress-bar-bg {
+      background: #e2e9df;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 14px 0 8px;
+    }
+    .progress-bar-fill {
+      background: #2b591b;
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .info-stat {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: #4a5745;
     }
     .zekr-txt { font-size: 20px; line-height: 1.95; margin: 0 0 8px; font-weight: 600; }
     .note-txt { font-size: 12.5px; color: #5b6658; margin-bottom: 12px; }
@@ -105,16 +170,17 @@
       margin: 10px 0 12px;
     }
     .times-grid label { display: block; font-size: 12px; color: #5b6658; margin-bottom: 4px; }
-    .times-grid input {
+    .times-grid input, select {
       width: 100%;
       padding: 8px;
       border-radius: 8px;
       border: 1px solid #cfd8cb;
       background: #f8faf7;
+      font-size: 14px;
     }
     .quran-text {
-      font-size: 23px;
-      line-height: 2.15;
+      font-size: 22px;
+      line-height: 2.1;
       text-align: justify;
       color: #161d14;
     }
@@ -151,13 +217,54 @@
 </head>
 <body>
   <div class="header">
-    <h1 id="title">الأذكار</h1>
+    <h1 id="title">ورد اليوم</h1>
     <button class="btn-sm hidden" id="backBtn" onclick="handleBack()">رجوع</button>
   </div>
 
   <div class="wrap">
+    <!-- ورد اليوم والختمة -->
+    <div id="tab-ward">
+      <div class="khatmah-card">
+        <div class="khatmah-title" id="wardTitle">الورد الحالي - اليوم 1</div>
+        <div class="khatmah-range" id="wardRange">من سورة الفاتحة إلى سورة البقرة (صفحة 1 - 60)</div>
+        <div class="info-stat">
+          <span id="pagesCount">عدد الصفحات: 60 صفحة</span>
+          <span id="juzCount">الجزء 1 - 3</span>
+        </div>
+        <div class="btn-group">
+          <button class="btn-green" onclick="readCurrentWard()">اقرأ الورد</button>
+          <button class="btn-yellow" onclick="completeWard()">أتممت القراءة ›</button>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="khatmahProgress"></div>
+        </div>
+        <div class="info-stat">
+          <span id="pastWards">الأوراد السابقة: 0</span>
+          <span id="nextWards">الأوراد القادمة: 9</span>
+        </div>
+      </div>
+
+      <div class="box" style="margin-top:14px;">
+        <strong>إعدادات خطة الختمة</strong>
+        <div style="margin-top:10px;">
+          <label style="font-size:12px;color:#556350;">مدة الختمة (بالأيام):</label>
+          <select id="daysSelect" onchange="changeKhatmahDays(this.value)">
+            <option value="10">ختم في 10 أيام (60 صفحة/يوم)</option>
+            <option value="15">ختم في 15 يوم (40 صفحة/يوم)</option>
+            <option value="30" selected>ختم في 30 يوم (20 صفحة/يوم)</option>
+          </select>
+        </div>
+        <button class="btn-green" style="width:100%;margin-top:10px;" onclick="resetKhatmah()">بدء ختمة جديدة</button>
+      </div>
+
+      <div class="box hidden" id="wardReaderBox">
+        <div id="wardHeading" style="font-weight:800;font-size:16px;margin-bottom:10px;color:#2b591b;"></div>
+        <div class="quran-text" id="wardBody"></div>
+      </div>
+    </div>
+
     <!-- الأذكار -->
-    <div id="tab-azkar">
+    <div id="tab-azkar" class="hidden">
       <div class="grid" id="cards"></div>
       <div id="reader" class="hidden"></div>
     </div>
@@ -176,9 +283,8 @@
       </div>
     </div>
 
-    <!-- القرآن الكامل -->
+    <!-- القرآن الكامل (الفهرس) -->
     <div id="tab-quran" class="hidden">
-      <div class="box" id="lastSurahBox"></div>
       <div class="box" id="surahList"></div>
       <div class="box hidden" id="surahReader">
         <div id="surahHeading" style="font-weight:700;font-size:17px;margin-bottom:10px;color:#2b591b;"></div>
@@ -186,77 +292,51 @@
       </div>
     </div>
 
-    <!-- السنن -->
-    <div id="tab-sunnah" class="hidden">
-      <div class="box"><strong>سورة الكهف يوم الجمعة</strong><br>قراءتها في يوم الجمعة نور ما بين الجمعتين.</div>
-      <div class="box"><strong>سورة الملك قبل النوم</strong><br>المحافظة على قراءتها كل ليلة.</div>
-      <div class="box"><strong>السنن الرواتب</strong><br>ركعتان قبل الفجر، وأربع قبل الظهر وركعتان بعدها، وركعتان بعد المغرب، وركعتان بعد العشاء.</div>
-      <div class="box"><strong>صلاة الضحى وقيام الليل</strong><br>ركعات خفيفة تزيد القرب والخشوع في اليوم.</div>
-    </div>
-
     <!-- المزيد -->
     <div id="tab-more" class="hidden">
       <div class="box">
-        <strong>إعادة ضبط عدّادات الأذكار</strong><br><br>
-        <button class="count-btn" onclick="resetAll()">تصفير عدّادات التكرار</button>
+        <strong>السنن القرآنية</strong><br><br>
+        • سورة الكهف يوم الجمعة.<br>
+        • سورة الملك قبل النوم.<br>
+        • السنن الرواتب وصلاة الضحى.
       </div>
       <div class="box">
-        <strong>ملاحظة الدقة</strong><br>
-        نصوص القرآن تُجلب مباشرة من خدمة قرآنية موثوقة عند فتح السورة، ومواقيت الصلاة قابلة للتعديل اليدوي لتناسب مدينتك بدقة.
+        <button class="count-btn" onclick="resetAll()">تصفير عدّادات الأذكار</button>
       </div>
     </div>
   </div>
 
   <div class="nav">
-    <button class="active" id="b-azkar" onclick="setTab('azkar')">الأذكار</button>
+    <button class="active" id="b-ward" onclick="setTab('ward')">ورد اليوم</button>
+    <button id="b-azkar" onclick="setTab('azkar')">الأذكار</button>
     <button id="b-prayer" onclick="setTab('prayer')">الصلاة</button>
-    <button id="b-quran" onclick="setTab('quran')">القرآن</button>
-    <button id="b-sunnah" onclick="setTab('sunnah')">السنن</button>
+    <button id="b-quran" onclick="setTab('quran')">الفهرس</button>
     <button id="b-more" onclick="setTab('more')">المزيد</button>
   </div>
 
   <script>
+    const TOTAL_PAGES = 604;
+    let khatmahDays = parseInt(localStorage.getItem("khatmah_days") || "10");
+    let currentDay = parseInt(localStorage.getItem("khatmah_current_day") || "1");
+
     const azkarData = [
       { id: "m", name: "أذكار الصباح", cls: "c1", items: [
-        { t: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", c: 1, n: "مرة واحدة" },
-        { t: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.", c: 1, n: "مرة واحدة" },
+        { t: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.", c: 1, n: "مرة واحدة" },
         { t: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", c: 100, n: "مائة مرة" }
       ]},
       { id: "e", name: "أذكار المساء", cls: "c2", items: [
-        { t: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", c: 1, n: "مرة واحدة" },
-        { t: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.", c: 1, n: "مرة واحدة" },
+        { t: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ.", c: 1, n: "مرة واحدة" },
         { t: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", c: 3, n: "ثلاث مرات" }
       ]},
       { id: "s", name: "أذكار النوم", cls: "c3", items: [
         { t: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.", c: 1, n: "عند النوم" },
-        { t: "سُبْحَانَ اللَّهِ.", c: 33, n: "33 مرة" },
-        { t: "الْحَمْدُ لِلَّهِ.", c: 33, n: "33 مرة" },
-        { t: "اللَّهُ أَكْبَرُ.", c: 34, n: "34 مرة" }
-      ]},
-      { id: "p", name: "بعد الصلاة", cls: "c4", items: [
-        { t: "أَسْتَغْفِرُ اللَّهَ.", c: 3, n: "ثلاث مرات" },
-        { t: "اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ.", c: 1, n: "مرة واحدة" }
-      ]},
-      { id: "w", name: "الاستيقاظ", cls: "c5", items: [
-        { t: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ.", c: 1, n: "عند الاستيقاظ" }
-      ]},
-      { id: "mo", name: "أذكار المسجد", cls: "c6", items: [
-        { t: "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ.", c: 1, n: "عند الدخول" },
-        { t: "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ.", c: 1, n: "عند الخروج" }
-      ]},
-      { id: "d", name: "أدعية مأثورة", cls: "c7", items: [
-        { t: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ.", c: 3, n: "دعاء جامع" },
-        { t: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى.", c: 1, n: "دعاء مأثور" }
+        { t: "سُبْحَانَ اللَّهِ.", c: 33, n: "33 مرة" }
       ]}
     ];
 
     const defaultPrayers = [
-      ["الفجر", "04:50"],
-      ["الشروق", "06:08"],
-      ["الظهر", "11:50"],
-      ["العصر", "15:06"],
-      ["المغرب", "17:32"],
-      ["العشاء", "19:02"]
+      ["الفجر", "04:50"], ["الشروق", "06:08"], ["الظهر", "11:50"],
+      ["العصر", "15:06"], ["المغرب", "17:32"], ["العشاء", "19:02"]
     ];
 
     const surahsMeta = [
@@ -276,8 +356,80 @@
 
     let prayers = JSON.parse(localStorage.getItem("prayers_v1") || "null") || defaultPrayers;
     let counts = JSON.parse(localStorage.getItem("counts_v1") || "{}");
-    let currentTab = "azkar";
-    let readingSurah = false;
+
+    function renderWardInfo() {
+      document.getElementById("daysSelect").value = khatmahDays;
+      const pagesPerDay = Math.ceil(TOTAL_PAGES / khatmahDays);
+      const startPage = (currentDay - 1) * pagesPerDay + 1;
+      const endPage = Math.min(TOTAL_PAGES, currentDay * pagesPerDay);
+      const countThisDay = (endPage - startPage) + 1;
+
+      document.getElementById("wardTitle").textContent = `الورد الحالي - اليوم ${currentDay} من ${khatmahDays}`;
+      document.getElementById("wardRange").textContent = `من صفحة ${startPage} إلى صفحة ${endPage}`;
+      document.getElementById("pagesCount").textContent = `عدد الصفحات: ${countThisDay} صفحة`;
+      
+      const startJuz = Math.ceil(startPage / 20);
+      const endJuz = Math.ceil(endPage / 20);
+      document.getElementById("juzCount").textContent = `الأجزاء: ${startJuz} - ${endJuz}`;
+
+      const pct = Math.round(((currentDay - 1) / khatmahDays) * 100);
+      document.getElementById("khatmahProgress").style.width = pct + "%";
+
+      document.getElementById("pastWards").textContent = `الأوراد السابقة: ${currentDay - 1}`;
+      document.getElementById("nextWards").textContent = `الأوراد القادمة: ${Math.max(0, khatmahDays - currentDay)}`;
+    }
+
+    function completeWard() {
+      if (currentDay < khatmahDays) {
+        currentDay++;
+        localStorage.setItem("khatmah_current_day", currentDay);
+        renderWardInfo();
+        alert("أحسنت! تم الانتقال لورد اليوم التالي.");
+      } else {
+        alert("مبارك! أتممت خطة الختمة بالكامل 🎉");
+      }
+    }
+
+    function changeKhatmahDays(val) {
+      khatmahDays = parseInt(val);
+      currentDay = 1;
+      localStorage.setItem("khatmah_days", khatmahDays);
+      localStorage.setItem("khatmah_current_day", currentDay);
+      renderWardInfo();
+    }
+
+    function resetKhatmah() {
+      if (confirm("هل تريد بدء ختمة جديدة من اليوم الأول؟")) {
+        currentDay = 1;
+        localStorage.setItem("khatmah_current_day", 1);
+        renderWardInfo();
+      }
+    }
+
+    async function readCurrentWard() {
+      const pagesPerDay = Math.ceil(TOTAL_PAGES / khatmahDays);
+      const startPage = (currentDay - 1) * pagesPerDay + 1;
+      const endPage = Math.min(TOTAL_PAGES, currentDay * pagesPerDay);
+
+      const box = document.getElementById("wardReaderBox");
+      box.classList.remove("hidden");
+      document.getElementById("wardHeading").textContent = `قراءة ورد اليوم ${currentDay} (صفحة ${startPage} إلى ${endPage})`;
+      document.getElementById("wardBody").textContent = "جاري تحميل صفحات الورد من المصدر...";
+
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/page/${startPage}/quran-uthmani`);
+        const json = await res.json();
+        if (json && json.data && Array.isArray(json.data.ayahs)) {
+          document.getElementById("wardBody").innerHTML = json.data.ayahs
+            .map(a => `${a.text} <span class="ayah-num">(${a.numberInSurah})</span>`)
+            .join(" ");
+        } else {
+          document.getElementById("wardBody").textContent = "تعذر تحميل صفحات الورد حالياً.";
+        }
+      } catch (e) {
+        document.getElementById("wardBody").textContent = "تعذر الاتصال بالمصدر لتثبيت نصوص القرآن.";
+      }
+    }
 
     function drawCards() {
       const el = document.getElementById("cards");
@@ -333,25 +485,18 @@
     }
 
     function handleBack() {
-      if (currentTab === "quran" && readingSurah) {
-        closeSurah();
-      } else {
-        showCards();
-      }
+      showCards();
     }
 
     function setTab(name) {
-      currentTab = name;
-      ["azkar", "prayer", "quran", "sunnah", "more"].forEach(t => {
+      ["ward", "azkar", "prayer", "quran", "more"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
         document.getElementById("b-" + t).classList.toggle("active", t === name);
       });
       document.getElementById("backBtn").classList.add("hidden");
-      readingSurah = false;
-      const titles = { azkar: "الأذكار", prayer: "الصلاة", quran: "القرآن الكريم", sunnah: "السنن", more: "المزيد" };
+      const titles = { ward: "ورد اليوم", azkar: "الأذكار", prayer: "الصلاة", quran: "فهرس القرآن", more: "المزيد" };
       document.getElementById("title").textContent = titles[name];
       if (name === "azkar") showCards();
-      if (name === "quran") closeSurah();
     }
 
     function drawPrayers() {
@@ -406,86 +551,4 @@
       document.getElementById("clock").textContent = `${hh}:${mm}:${ss}`;
     }
 
-    function drawSurahs() {
-      const last = JSON.parse(localStorage.getItem("last_surah") || "null");
-      const lastBox = document.getElementById("lastSurahBox");
-      if (last) {
-        lastBox.innerHTML = `<div class="row" onclick="loadSurah(${last.num}, '${last.name}')">
-          <div><strong>آخر سورة فتحتها: ${last.name}</strong><br><small style="color:#5b6658">اضغط للمتابعة</small></div>
-          <span>فتح</span>
-        </div>`;
-      } else {
-        lastBox.innerHTML = `<strong>فهرس السور</strong><br><small style="color:#5b6658">اختر سورة لعرض آياتها</small>`;
-      }
-
-      document.getElementById("surahList").innerHTML = surahsMeta
-        .map(([num, name]) => `<div class="row" onclick="loadSurah(${num}, '${name}')"><strong>${num}. سورة ${name}</strong><span>اقرأ</span></div>`)
-        .join("");
-    }
-
-    async function loadSurah(num, name) {
-      readingSurah = true;
-      document.getElementById("lastSurahBox").classList.add("hidden");
-      document.getElementById("surahList").classList.add("hidden");
-      const reader = document.getElementById("surahReader");
-      reader.classList.remove("hidden");
-      document.getElementById("backBtn").classList.remove("hidden");
-      document.getElementById("title").textContent = "سورة " + name;
-      document.getElementById("surahHeading").textContent = `سورة ${name} (رقم ${num})`;
-      document.getElementById("surahBody").textContent = "جاري جلب الآيات من المصدر...";
-
-      localStorage.setItem("last_surah", JSON.stringify({ num, name }));
-      const cacheKey = "quran_surah_" + num;
-      const cached = localStorage.getItem(cacheKey);
-
-      try {
-        let ayahs = null;
-        if (cached) {
-          ayahs = JSON.parse(cached);
-        } else {
-          const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`);
-          const json = await res.json();
-          if (json && json.data && Array.isArray(json.data.ayahs)) {
-            ayahs = json.data.ayahs;
-            localStorage.setItem(cacheKey, JSON.stringify(ayahs));
-          }
-        }
-
-        if (!ayahs) {
-          document.getElementById("surahBody").textContent = "تعذر تحميل نص السورة حالياً، تأكد من الاتصال بالإنترنت.";
-          return;
-        }
-
-        document.getElementById("surahBody").innerHTML = ayahs
-          .map(a => `${a.text} <span class="ayah-num">(${a.numberInSurah})</span>`)
-          .join(" ");
-      } catch (e) {
-        document.getElementById("surahBody").textContent = "تعذر الاتصال بمصدر القرآن حالياً.";
-      }
-    }
-
-    function closeSurah() {
-      readingSurah = false;
-      document.getElementById("surahReader").classList.add("hidden");
-      document.getElementById("lastSurahBox").classList.remove("hidden");
-      document.getElementById("surahList").classList.remove("hidden");
-      document.getElementById("backBtn").classList.add("hidden");
-      document.getElementById("title").textContent = "القرآن الكريم";
-      drawSurahs();
-    }
-
-    function resetAll() {
-      counts = {};
-      localStorage.removeItem("counts_v1");
-      alert("تم تصفير العدّادات");
-    }
-
-    drawCards();
-    drawPrayers();
-    drawSurahs();
-    tickClock();
-    setInterval(tickClock, 1000);
-  </script>
-</body>
-  </html>
-  
+    fun
